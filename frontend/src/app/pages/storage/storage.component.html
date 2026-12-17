@@ -1,0 +1,189 @@
+
+<div class="page-content">
+
+  <section class="welcome-section">
+    <div>
+      <div class="eyebrow">STORAGE MANAGEMENT</div>
+      <h1>Storage & Disks</h1>
+      <p>Monitor physical drives, storage capacity and disk health.</p>
+    </div>
+
+    <button class="secondary-button" (click)="refreshDisks()" [disabled]="loading">
+      ↻ {{ loading ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </section>
+
+  <div class="demo-notice" *ngIf="!loading && !error">
+    <span>ⓘ</span>
+    <span>
+      Live hardware information from your PiBOX-connected storage.
+      SMART health and filesystem usage are not yet available.
+    </span>
+  </div>
+
+  <div class="demo-notice" *ngIf="loading">
+    <span>◷</span>
+    <span>Detecting PiBOX-connected drives...</span>
+  </div>
+
+  <div class="demo-notice" *ngIf="error">
+    <span>⚠</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Total Capacity</span>
+        <span class="stat-icon blue">▤</span>
+      </div>
+      <div class="stat-value">
+        {{ loading ? '—' : formatCapacity(totalCapacityGb) }}
+      </div>
+      <div class="stat-description">
+        {{ disks.length }} physical drive(s)
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Used Space</span>
+        <span class="stat-icon purple">▥</span>
+      </div>
+      <div class="stat-value">—</div>
+      <div class="stat-description">Filesystem usage not available</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Available Space</span>
+        <span class="stat-icon blue">◫</span>
+      </div>
+      <div class="stat-value">—</div>
+      <div class="stat-description">Filesystem usage not available</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Partitions</span>
+        <span class="stat-icon green">✓</span>
+      </div>
+      <div class="stat-value">
+        {{ loading ? '—' : totalPartitions }}
+      </div>
+      <div class="stat-description">
+        {{ mountedPartitions }} mounted
+      </div>
+    </article>
+
+  </section>
+
+  <section class="section-heading">
+    <div>
+      <h2>Physical Drives</h2>
+      <p>PiBOX-connected storage devices</p>
+    </div>
+    <span class="live-label">
+      {{ loading ? 'SCANNING' : disks.length + ' DRIVE(S)' }}
+    </span>
+  </section>
+
+  <section class="disk-grid" *ngIf="!loading && disks.length">
+
+    <article class="disk-card" *ngFor="let disk of disks">
+
+      <div class="disk-heading">
+        <div class="disk-symbol">▤</div>
+
+        <div class="disk-name">
+          <strong>{{ disk.device }} · {{ disk.name }}</strong>
+          <small>
+            {{ disk.model || 'Unknown model' }}
+            · {{ formatCapacity(disk.capacity_gb) }}
+            · {{ disk.interface }}
+          </small>
+        </div>
+
+        <span class="health-badge">Detected</span>
+      </div>
+
+      <div class="disk-details">
+        <div>
+          <span>Partitions</span>
+          <strong>{{ disk.partition_count }}</strong>
+        </div>
+
+        <div>
+          <span>SMART Health</span>
+          <strong>Not checked</strong>
+        </div>
+
+        <div>
+          <span>Temperature</span>
+          <strong>—</strong>
+        </div>
+      </div>
+
+      <div class="disk-footer">
+        LIVE DEVICE DATA · {{ disk.device }}
+      </div>
+
+    </article>
+
+  </section>
+
+  <div class="demo-notice" *ngIf="!loading && !error && !disks.length">
+    No PiBOX storage drives detected.
+  </div>
+
+  <section class="section-heading">
+    <div>
+      <h2>Partitions & Volumes</h2>
+      <p>Live disk partition and filesystem information</p>
+    </div>
+  </section>
+
+  <article class="panel">
+
+    <div class="table-wrapper">
+      <table class="storage-table">
+
+        <thead>
+          <tr>
+            <th>Device</th>
+            <th>Filesystem</th>
+            <th>Capacity</th>
+            <th>Mount Point</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let partition of allPartitions">
+            <td>{{ partition.device }}</td>
+            <td>{{ partition.filesystem || 'Unknown' }}</td>
+            <td>{{ formatCapacity(partition.size_gb) }}</td>
+            <td>{{ partition.mount_point || 'Not mounted' }}</td>
+            <td>
+              <span class="health-badge">
+                {{ partition.mount_point ? 'Mounted' : 'Not mounted' }}
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && !allPartitions.length">
+            <td colspan="5">No partitions detected.</td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <div class="disk-footer">
+      PARTITION INFORMATION FROM LIVE SYSTEM
+    </div>
+
+  </article>
+
+</div>

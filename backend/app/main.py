@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from app.api.v1.endpoints import storage
 from app.api.v1.endpoints import health, overview
 
 app = FastAPI(
@@ -33,6 +33,7 @@ app.include_router(
     tags=["NAS Overview"],
 )
 
+app.include_router(storage.router, prefix="/api/v1", tags=["Storage"])
 
 @app.get("/")
 async def root():

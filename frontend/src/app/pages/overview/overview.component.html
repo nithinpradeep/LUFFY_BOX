@@ -1,0 +1,213 @@
+
+<div class="page-content">
+
+  <section class="welcome-section">
+    <div>
+      <div class="eyebrow">YOUR PRIVATE CLOUD</div>
+      <h1>Overview</h1>
+      <p>Here's what's happening with your NAS today.</p>
+    </div>
+
+    <div class="last-updated">
+      <span class="status-dot"></span>
+      Demo dashboard
+    </div>
+  </section>
+
+  <div class="demo-notice">
+    <span>ⓘ</span>
+    <span>
+      Development preview — disk health, RAID and storage values are
+      simulated. System monitoring will be connected to the backend.
+    </span>
+  </div>
+
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Total Storage</span>
+        <span class="stat-icon blue">▤</span>
+      </div>
+      <div class="stat-value">2.0 <small>TB</small></div>
+      <div class="stat-description">2 drives · 1 TB each</div>
+      <div class="stat-footer">Demo configuration</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Storage Used</span>
+        <span class="stat-icon purple">▥</span>
+      </div>
+      <div class="stat-value">1.3 <small>TB</small></div>
+      <div class="stat-description">65% of total capacity</div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:65%"></div>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Disk Health</span>
+        <span class="stat-icon green">✓</span>
+      </div>
+      <div class="stat-value">2 <small>/ 2</small></div>
+      <div class="stat-description">
+        <span class="health-text">● Healthy</span>
+      </div>
+      <div class="stat-footer">Simulated disk status</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>RAID Status</span>
+        <span class="stat-icon orange">▦</span>
+      </div>
+      <div class="stat-value">—</div>
+      <div class="stat-description">Not configured</div>
+      <div class="stat-footer">No RAID array detected</div>
+    </article>
+
+  </section>
+
+  <section class="section-heading">
+    <div>
+      <h2>Storage & Disks</h2>
+      <p>Physical drive overview and health information</p>
+    </div>
+    <button class="secondary-button" routerLink="/storage">
+      View all drives →
+    </button>
+  </section>
+
+  <section class="disk-grid">
+
+    <article class="disk-card">
+      <div class="disk-heading">
+        <div class="disk-symbol">▤</div>
+        <div class="disk-name">
+          <strong>Drive 01</strong>
+          <small>Seagate SkyHawk · 1 TB</small>
+        </div>
+        <span class="health-badge">Healthy</span>
+      </div>
+
+      <div class="disk-details">
+        <div><span>Temperature</span><strong>34°C</strong></div>
+        <div><span>Health</span><strong class="health-text">Good</strong></div>
+        <div><span>SMART status</span><strong>Passed</strong></div>
+      </div>
+
+      <div class="disk-footer">SIMULATED DATA</div>
+    </article>
+
+    <article class="disk-card">
+      <div class="disk-heading">
+        <div class="disk-symbol">▤</div>
+        <div class="disk-name">
+          <strong>Drive 02</strong>
+          <small>Secondary HDD · 1 TB</small>
+        </div>
+        <span class="health-badge">Healthy</span>
+      </div>
+
+      <div class="disk-details">
+        <div><span>Temperature</span><strong>32°C</strong></div>
+        <div><span>Health</span><strong class="health-text">Good</strong></div>
+        <div><span>SMART status</span><strong>Passed</strong></div>
+      </div>
+
+      <div class="disk-footer">SIMULATED DATA</div>
+    </article>
+
+  </section>
+
+  <section class="bottom-grid">
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>System Resources</h2>
+          <p>Development machine preview</p>
+        </div>
+        <span class="live-label">PREVIEW</span>
+      </div>
+
+      <div class="resource-row">
+        <div class="resource-title">
+          <span>CPU Usage</span>
+          <strong>28%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:28%"></div>
+        </div>
+      </div>
+
+      <div class="resource-row">
+        <div class="resource-title">
+          <span>Memory Usage</span>
+          <strong>62%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill purple-fill" style="width:62%"></div>
+        </div>
+      </div>
+
+      <div class="resource-row">
+        <div class="resource-title">
+          <span>Network Usage</span>
+          <strong>—</strong>
+        </div>
+        <div class="network-placeholder">
+          Network monitoring will appear here
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Recent Activity</h2>
+          <p>Latest system events</p>
+        </div>
+        <button class="text-button" routerLink="/logs">
+          View logs →
+        </button>
+      </div>
+
+      <div class="activity-item">
+        <span class="activity-icon green">✓</span>
+        <div>
+          <strong>API initialized</strong>
+          <small>LUFFY BOX backend foundation</small>
+        </div>
+        <time>Today</time>
+      </div>
+
+      <div class="activity-item">
+        <span class="activity-icon blue">▤</span>
+        <div>
+          <strong>Dashboard initialized</strong>
+          <small>Development interface ready</small>
+        </div>
+        <time>Today</time>
+      </div>
+
+      <div class="activity-item">
+        <span class="activity-icon purple">⚙</span>
+        <div>
+          <strong>Storage monitoring</strong>
+          <small>Hardware integration pending</small>
+        </div>
+        <time>Today</time>
+      </div>
+    </article>
+
+  </section>
+
+  <footer class="footer">
+    <span>LUFFY BOX · Personal Cloud Platform</span>
+    <span>Development build · v0.1.0</span>
+  </footer>
+
+</div>
