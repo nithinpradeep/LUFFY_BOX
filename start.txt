@@ -1,0 +1,9 @@
+#terminal1
+cd ~/Desktop/Projects/LUFFY_BOX
+
+uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+#terminal2
+cd ~/Desktop/Projects/LUFFY_BOX/frontend
+
+npx ng serve

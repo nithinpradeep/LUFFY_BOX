@@ -8,16 +8,32 @@
       <p>Monitor physical drives, storage capacity and disk health.</p>
     </div>
 
-    <button class="secondary-button" (click)="refreshDisks()" [disabled]="loading">
+    <button
+      class="secondary-button"
+      (click)="refreshDisks()"
+      [disabled]="loading">
       ↻ {{ loading ? 'Refreshing...' : 'Refresh' }}
     </button>
   </section>
+
+  <div class="storage-update-info" *ngIf="lastUpdated">
+    <span class="update-indicator"></span>
+
+    <span>
+      Last updated:
+      {{ lastUpdated | date:'dd MMM yyyy, hh:mm:ss a' }}
+    </span>
+
+    <span *ngIf="filesystemRefreshing">
+      · Updating storage...
+    </span>
+  </div>
 
   <div class="demo-notice" *ngIf="!loading && !error">
     <span>ⓘ</span>
     <span>
       Live hardware information from your PiBOX-connected storage.
-      SMART health and filesystem usage are not yet available.
+      SMART information is retrieved directly from the physical drive.
     </span>
   </div>
 
@@ -31,6 +47,7 @@
     <span>{{ error }}</span>
   </div>
 
+  <!-- Storage summary -->
   <section class="stats-grid">
 
     <article class="stat-card">
@@ -46,23 +63,46 @@
       </div>
     </article>
 
+
+    <!-- Used Space -->
     <article class="stat-card">
       <div class="stat-top">
         <span>Used Space</span>
         <span class="stat-icon purple">▥</span>
       </div>
-      <div class="stat-value">—</div>
-      <div class="stat-description">Filesystem usage not available</div>
+
+      <div class="stat-value">
+        {{ formatFilesystemCapacity(filesystemUsage?.used_gb) }}
+      </div>
+
+      <div class="stat-description">
+        {{ filesystemUsageLabel }}
+      </div>
+
+      <div class="filesystem-progress">
+        <div
+          class="filesystem-progress-fill"
+          [style.width.%]="filesystemUsagePercent">
+        </div>
+      </div>
     </article>
 
+    <!-- Available Space -->
     <article class="stat-card">
       <div class="stat-top">
         <span>Available Space</span>
         <span class="stat-icon blue">◫</span>
       </div>
-      <div class="stat-value">—</div>
-      <div class="stat-description">Filesystem usage not available</div>
+
+      <div class="stat-value">
+        {{ formatFilesystemCapacity(filesystemUsage?.available_gb) }}
+      </div>
+
+      <div class="stat-description">
+        Available to the system
+      </div>
     </article>
+
 
     <article class="stat-card">
       <div class="stat-top">
@@ -79,11 +119,13 @@
 
   </section>
 
+  <!-- Physical drives -->
   <section class="section-heading">
     <div>
       <h2>Physical Drives</h2>
       <p>PiBOX-connected storage devices</p>
     </div>
+
     <span class="live-label">
       {{ loading ? 'SCANNING' : disks.length + ' DRIVE(S)' }}
     </span>
@@ -109,6 +151,7 @@
       </div>
 
       <div class="disk-details">
+
         <div>
           <span>Partitions</span>
           <strong>{{ disk.partition_count }}</strong>
@@ -116,18 +159,175 @@
 
         <div>
           <span>SMART Health</span>
-          <strong>Not checked</strong>
+
+          <strong *ngIf="smartLoading[disk.name]">Checking...</strong>
+
+          <strong
+            *ngIf="smartReports[disk.name] as smart"
+            [ngClass]="getSmartHealthClass(smart.health_status)">
+            {{ smart.health_status }}
+          </strong>
+
+          <strong *ngIf="!smartLoading[disk.name] && !smartReports[disk.name]">
+            Unavailable
+          </strong>
         </div>
 
         <div>
           <span>Temperature</span>
-          <strong>—</strong>
+          <strong>
+            {{ formatTemperature(smartReports[disk.name]?.temperature_celsius) }}
+          </strong>
         </div>
+
       </div>
 
       <div class="disk-footer">
         LIVE DEVICE DATA · {{ disk.device }}
       </div>
+
+      <!-- SMART monitoring -->
+      <section class="smart-panel">
+
+        <div class="smart-heading">
+          <div>
+            <h3>SMART Monitoring</h3>
+            <p>Physical drive health information</p>
+          </div>
+
+          <button
+            class="secondary-button"
+            (click)="refreshSmart(disk.name)"
+            [disabled]="smartLoading[disk.name]">
+            ↻ {{ smartLoading[disk.name] ? 'Checking...' : 'Refresh SMART' }}
+          </button>
+        </div>
+
+        <div class="demo-notice" *ngIf="smartErrors[disk.name]">
+          <span>⚠</span>
+          <span>{{ smartErrors[disk.name] }}</span>
+        </div>
+
+        <div *ngIf="smartReports[disk.name] as smart">
+
+          <div class="smart-summary-grid">
+
+            <div class="smart-stat">
+              <span>Health Status</span>
+              <strong [ngClass]="getSmartHealthClass(smart.health_status)">
+                {{ smart.health_status }}
+              </strong>
+            </div>
+
+            <div class="smart-stat">
+              <span>Temperature</span>
+              <strong>{{ formatTemperature(smart.temperature_celsius) }}</strong>
+            </div>
+
+            <div class="smart-stat">
+              <span>Power-on Time</span>
+              <strong>{{ formatHours(smart.power_on_hours) }}</strong>
+            </div>
+
+            <div class="smart-stat">
+              <span>Power Cycles</span>
+              <strong>{{ smart.power_cycle_count ?? '—' }}</strong>
+            </div>
+
+          </div>
+
+          <div class="smart-subsection">
+            <h4>SMART Error Counters</h4>
+
+            <div class="smart-counter-grid">
+
+              <div class="smart-counter">
+                <span>Reallocated Sectors</span>
+                <strong>{{ smart.attributes.reallocated_sectors ?? '—' }}</strong>
+              </div>
+
+              <div class="smart-counter">
+                <span>Pending Sectors</span>
+                <strong>{{ smart.attributes.pending_sectors ?? '—' }}</strong>
+              </div>
+
+              <div class="smart-counter">
+                <span>Offline Uncorrectable</span>
+                <strong>{{ smart.attributes.offline_uncorrectable ?? '—' }}</strong>
+              </div>
+
+              <div class="smart-counter">
+                <span>UDMA CRC Errors</span>
+                <strong>{{ smart.attributes.udma_crc_errors ?? '—' }}</strong>
+              </div>
+
+              <div class="smart-counter">
+                <span>Reported Uncorrectable</span>
+                <strong>{{ smart.attributes.reported_uncorrectable ?? '—' }}</strong>
+              </div>
+
+              <div class="smart-counter">
+                <span>Command Timeouts</span>
+                <strong>{{ smart.attributes.command_timeouts ?? '—' }}</strong>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="smart-subsection">
+            <h4>SMART Self-Test History</h4>
+
+            <div class="table-wrapper">
+              <table class="storage-table">
+
+                <thead>
+                  <tr>
+                    <th>Test</th>
+                    <th>Description</th>
+                    <th>Result</th>
+                    <th>Remaining</th>
+                    <th>Power-on Hours</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let test of smart.self_tests">
+                    <td>#{{ test.number }}</td>
+                    <td>{{ test.description }}</td>
+                    <td>{{ test.status }}</td>
+                    <td>{{ test.remaining_percent }}%</td>
+                    <td>{{ test.lifetime_hours }}</td>
+                  </tr>
+
+                  <tr *ngIf="!smart.self_tests.length">
+                    <td colspan="5">No self-test history available.</td>
+                  </tr>
+                </tbody>
+
+              </table>
+            </div>
+          </div>
+
+          <div class="smart-subsection">
+            <h4>SMART Error Log</h4>
+            <p>{{ smart.error_log }}</p>
+          </div>
+
+          <div class="disk-footer">
+            MODEL: {{ smart.model || 'Unknown' }}
+            · SERIAL: {{ smart.serial || 'Unknown' }}
+            · FIRMWARE: {{ smart.firmware || 'Unknown' }}
+          </div>
+
+        </div>
+
+        <div
+          class="demo-notice"
+          *ngIf="!smartLoading[disk.name] && !smartReports[disk.name] && !smartErrors[disk.name]">
+          SMART information is not available.
+        </div>
+
+      </section>
 
     </article>
 
@@ -137,6 +337,7 @@
     No PiBOX storage drives detected.
   </div>
 
+  <!-- Partitions -->
   <section class="section-heading">
     <div>
       <h2>Partitions & Volumes</h2>

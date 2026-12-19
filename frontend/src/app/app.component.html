@@ -36,7 +36,9 @@
               <span>{{ item.name }}</span>
 
               @if (item.name === 'Alerts & Logs') {
-                <span class="nav-count">2</span>
+                @if (activeAlertCount !== null && activeAlertCount > 0) {
+                  <span class="nav-count">{{ activeAlertCount }}</span>
+                }
               }
             </a>
           }
@@ -49,14 +51,19 @@
       <div class="storage-mini">
         <div class="storage-mini-heading">
           <span>Storage usage</span>
-          <strong>65%</strong>
+          <strong>
+            {{ storageUsage !== null ? (storageUsage | number:'1.0-1') + '%' : '—' }}
+          </strong>
         </div>
 
         <div class="progress-track">
-          <div class="progress-fill" style="width:65%"></div>
+          <div
+            class="progress-fill"
+            [style.width.%]="storageUsage ?? 0">
+          </div>
         </div>
 
-        <small>Demo storage data</small>
+        <small>Live storage data</small>
       </div>
 
       <div class="profile">

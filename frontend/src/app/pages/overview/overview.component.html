@@ -1,213 +1,218 @@
-
 <div class="page-content">
 
   <section class="welcome-section">
     <div>
-      <div class="eyebrow">YOUR PRIVATE CLOUD</div>
-      <h1>Overview</h1>
-      <p>Here's what's happening with your NAS today.</p>
+      <span class="eyebrow">SYSTEM OVERVIEW</span>
+      <h1>Welcome to LUFFY BOX</h1>
+      <p>Your personal storage and private cloud dashboard.</p>
     </div>
 
     <div class="last-updated">
       <span class="status-dot"></span>
-      Demo dashboard
+      <span *ngIf="lastUpdated">
+        Updated {{ lastUpdated | date:'mediumTime' }}
+      </span>
+      <span *ngIf="!lastUpdated">Connecting...</span>
     </div>
   </section>
 
-  <div class="demo-notice">
-    <span>ⓘ</span>
-    <span>
-      Development preview — disk health, RAID and storage values are
-      simulated. System monitoring will be connected to the backend.
-    </span>
+  <div *ngIf="loading && !overview" class="panel">
+    Loading live system information...
   </div>
 
-  <section class="stats-grid">
+  <div *ngIf="error" class="panel">
+    {{ error }}
+    <button type="button" (click)="loadOverview()">Retry</button>
+  </div>
 
-    <article class="stat-card">
-      <div class="stat-top">
-        <span>Total Storage</span>
-        <span class="stat-icon blue">▤</span>
-      </div>
-      <div class="stat-value">2.0 <small>TB</small></div>
-      <div class="stat-description">2 drives · 1 TB each</div>
-      <div class="stat-footer">Demo configuration</div>
-    </article>
+  <ng-container *ngIf="overview as data">
 
-    <article class="stat-card">
-      <div class="stat-top">
-        <span>Storage Used</span>
-        <span class="stat-icon purple">▥</span>
-      </div>
-      <div class="stat-value">1.3 <small>TB</small></div>
-      <div class="stat-description">65% of total capacity</div>
-      <div class="progress-track">
-        <div class="progress-fill" style="width:65%"></div>
-      </div>
-    </article>
+    <section class="stats-grid">
 
-    <article class="stat-card">
-      <div class="stat-top">
-        <span>Disk Health</span>
-        <span class="stat-icon green">✓</span>
-      </div>
-      <div class="stat-value">2 <small>/ 2</small></div>
-      <div class="stat-description">
-        <span class="health-text">● Healthy</span>
-      </div>
-      <div class="stat-footer">Simulated disk status</div>
-    </article>
-
-    <article class="stat-card">
-      <div class="stat-top">
-        <span>RAID Status</span>
-        <span class="stat-icon orange">▦</span>
-      </div>
-      <div class="stat-value">—</div>
-      <div class="stat-description">Not configured</div>
-      <div class="stat-footer">No RAID array detected</div>
-    </article>
-
-  </section>
-
-  <section class="section-heading">
-    <div>
-      <h2>Storage & Disks</h2>
-      <p>Physical drive overview and health information</p>
-    </div>
-    <button class="secondary-button" routerLink="/storage">
-      View all drives →
-    </button>
-  </section>
-
-  <section class="disk-grid">
-
-    <article class="disk-card">
-      <div class="disk-heading">
-        <div class="disk-symbol">▤</div>
-        <div class="disk-name">
-          <strong>Drive 01</strong>
-          <small>Seagate SkyHawk · 1 TB</small>
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Storage Capacity</span>
+          <span class="stat-icon">▤</span>
         </div>
-        <span class="health-badge">Healthy</span>
-      </div>
-
-      <div class="disk-details">
-        <div><span>Temperature</span><strong>34°C</strong></div>
-        <div><span>Health</span><strong class="health-text">Good</strong></div>
-        <div><span>SMART status</span><strong>Passed</strong></div>
-      </div>
-
-      <div class="disk-footer">SIMULATED DATA</div>
-    </article>
-
-    <article class="disk-card">
-      <div class="disk-heading">
-        <div class="disk-symbol">▤</div>
-        <div class="disk-name">
-          <strong>Drive 02</strong>
-          <small>Secondary HDD · 1 TB</small>
+        <div class="stat-value">
+          {{ formatCapacity(data.storage.total_gb) }}
         </div>
-        <span class="health-badge">Healthy</span>
-      </div>
-
-      <div class="disk-details">
-        <div><span>Temperature</span><strong>32°C</strong></div>
-        <div><span>Health</span><strong class="health-text">Good</strong></div>
-        <div><span>SMART status</span><strong>Passed</strong></div>
-      </div>
-
-      <div class="disk-footer">SIMULATED DATA</div>
-    </article>
-
-  </section>
-
-  <section class="bottom-grid">
-
-    <article class="panel">
-      <div class="panel-heading">
-        <div>
-          <h2>System Resources</h2>
-          <p>Development machine preview</p>
+        <div class="stat-description">
+          {{ formatCapacity(data.storage.used_gb) }} used
         </div>
-        <span class="live-label">PREVIEW</span>
-      </div>
+        <div class="stat-footer">
+          <div class="progress-track">
+            <div class="progress-fill"
+                 [style.width.%]="storageUsage">
+            </div>
+          </div>
+          <span>{{ storageUsage | number:'1.1-1' }}%</span>
+        </div>
+      </article>
 
-      <div class="resource-row">
-        <div class="resource-title">
+      <article class="stat-card">
+        <div class="stat-top">
           <span>CPU Usage</span>
-          <strong>28%</strong>
+          <span class="stat-icon">◷</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width:28%"></div>
+        <div class="stat-value">
+          {{ data.system.cpu_usage | number:'1.1-1' }}%
         </div>
-      </div>
+        <div class="stat-description">Live processor utilization</div>
+      </article>
 
-      <div class="resource-row">
-        <div class="resource-title">
+      <article class="stat-card">
+        <div class="stat-top">
           <span>Memory Usage</span>
-          <strong>62%</strong>
+          <span class="stat-icon">▦</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill purple-fill" style="width:62%"></div>
+        <div class="stat-value">
+          {{ memoryUsage | number:'1.1-1' }}%
         </div>
+        <div class="stat-description">
+          {{ data.system.memory.used_gb | number:'1.2-2' }} /
+          {{ data.system.memory.total_gb | number:'1.2-2' }} GiB
+        </div>
+        <div class="stat-footer">
+          <div class="progress-track">
+            <div class="progress-fill"
+                 [style.width.%]="memoryUsage">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Disk Health</span>
+          <span class="stat-icon">✓</span>
+        </div>
+        <div class="stat-value">{{ data.disk_health.healthy }}/{{ data.disk_health.detected }}</div>
+        <div class="stat-description">
+          {{ diskHealthLabel }} · SMART
+        </div>
+      </article>
+
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <h2>Storage Devices</h2>
+        <p>Physical disks connected to LUFFY BOX</p>
+      </div>
+      <a routerLink="/storage">Manage Storage →</a>
+    </section>
+
+    <section class="disk-grid">
+
+      <article class="disk-card"
+               *ngFor="let disk of data.disks">
+
+        <div class="disk-heading">
+          <div class="disk-symbol">▤</div>
+          <div>
+            <div class="disk-name">{{ disk.model || disk.name }}</div>
+            <div>{{ disk.name }} · {{ disk.interface }}</div>
+          </div>
+          <span class="health-badge"
+                [class.healthy]="disk.health === 'PASSED'">
+            {{ disk.health }}
+          </span>
+        </div>
+
+        <div class="disk-details">
+          <div>
+            <span>Capacity</span>
+            <strong>{{ formatCapacity(disk.capacity_gb) }}</strong>
+          </div>
+          <div>
+            <span>Temperature</span>
+            <strong>
+              {{ disk.temperature != null ? disk.temperature + '°C' : '—' }}
+            </strong>
+          </div>
+          <div>
+            <span>SMART</span>
+            <strong>{{ disk.smart_available ? 'Available' : 'Unavailable' }}</strong>
+          </div>
+        </div>
+
+        <div class="disk-footer">
+          <span>Serial: {{ disk.serial || 'Unavailable' }}</span>
+        </div>
+
+      </article>
+
+      <div class="panel" *ngIf="data.disks.length === 0">
+        No physical storage devices detected.
       </div>
 
-      <div class="resource-row">
-        <div class="resource-title">
-          <span>Network Usage</span>
-          <strong>—</strong>
+    </section>
+
+    <section class="bottom-grid">
+
+      <article class="panel">
+        <div class="panel-heading">
+          <h2>System Resources</h2>
         </div>
+
+        <div class="resource-row">
+          <div class="resource-title">
+            <span>CPU</span>
+            <strong>{{ data.system.cpu_usage | number:'1.1-1' }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill"
+                 [style.width.%]="data.system.cpu_usage">
+            </div>
+          </div>
+        </div>
+
+        <div class="resource-row">
+          <div class="resource-title">
+            <span>Memory</span>
+            <strong>{{ memoryUsage | number:'1.1-1' }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill"
+                 [style.width.%]="memoryUsage">
+            </div>
+          </div>
+        </div>
+
+        <div class="resource-row">
+          <div class="resource-title">
+            <span>Storage</span>
+            <strong>{{ storageUsage | number:'1.1-1' }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill"
+                 [style.width.%]="storageUsage">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <h2>RAID Configuration</h2>
+        </div>
+
         <div class="network-placeholder">
-          Network monitoring will appear here
+          <h3>{{ data.raid.status === 'NOT_CONFIGURED' ? 'Not Configured' : data.raid.status }}</h3>
+          <p>
+            RAID is not currently configured.
+          </p>
+          <a routerLink="/storage">View storage devices →</a>
         </div>
-      </div>
-    </article>
+      </article>
 
-    <article class="panel">
-      <div class="panel-heading">
-        <div>
-          <h2>Recent Activity</h2>
-          <p>Latest system events</p>
-        </div>
-        <button class="text-button" routerLink="/logs">
-          View logs →
-        </button>
-      </div>
+    </section>
 
-      <div class="activity-item">
-        <span class="activity-icon green">✓</span>
-        <div>
-          <strong>API initialized</strong>
-          <small>LUFFY BOX backend foundation</small>
-        </div>
-        <time>Today</time>
-      </div>
-
-      <div class="activity-item">
-        <span class="activity-icon blue">▤</span>
-        <div>
-          <strong>Dashboard initialized</strong>
-          <small>Development interface ready</small>
-        </div>
-        <time>Today</time>
-      </div>
-
-      <div class="activity-item">
-        <span class="activity-icon purple">⚙</span>
-        <div>
-          <strong>Storage monitoring</strong>
-          <small>Hardware integration pending</small>
-        </div>
-        <time>Today</time>
-      </div>
-    </article>
-
-  </section>
+  </ng-container>
 
   <footer class="footer">
-    <span>LUFFY BOX · Personal Cloud Platform</span>
-    <span>Development build · v0.1.0</span>
+    LUFFY BOX · Live system monitoring
   </footer>
 
 </div>
