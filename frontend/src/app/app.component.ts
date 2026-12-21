@@ -74,6 +74,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.overviewRequest = this.overviewService.getOverview().subscribe({
       next: response => {
+
         this.storageUsage = response.storage.usage_percent;
       },
       error: error => {

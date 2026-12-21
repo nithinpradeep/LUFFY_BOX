@@ -20,6 +20,12 @@ export const routes: Routes = [
         .then(m => m.StorageComponent),
   },
   {
+    path: 'logs',
+    loadComponent: () =>
+      import('./pages/alerts/alerts.component')
+        .then(m => m.AlertsComponent),
+  },
+  {
     path: '**',
     redirectTo: 'overview',
   },

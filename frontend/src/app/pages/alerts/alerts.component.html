@@ -1,0 +1,371 @@
+
+<div class="page-content">
+
+  <!-- Page heading -->
+  <section class="welcome-section">
+    <div>
+      <div class="eyebrow">SYSTEM MANAGEMENT</div>
+      <h1>Alerts & Logs</h1>
+      <p>Monitor system alerts, hardware events and activity history.</p>
+    </div>
+
+    <button
+      class="secondary-button"
+      (click)="refreshData()"
+      [disabled]="refreshing">
+      ↻ {{ refreshing ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </section>
+
+  <!-- Last updated -->
+  <div class="storage-update-info" *ngIf="lastUpdated">
+    <span class="update-indicator"></span>
+    <span>
+      Last updated:
+      {{ lastUpdated | date:'dd MMM yyyy, hh:mm:ss a' }}
+    </span>
+  </div>
+
+  <!-- Error -->
+  <div class="demo-notice" *ngIf="error">
+    <span>⚠</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div class="success-notice" *ngIf="successMessage">
+    <span>✓</span>
+    <span>{{ successMessage }}</span>
+  </div>
+
+  <!-- Alert summary -->
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Active Alerts</span>
+        <span class="stat-icon red">!</span>
+      </div>
+      <div class="stat-value">{{ loadingAlerts ? '—' : activeCount }}</div>
+      <div class="stat-description">Require attention</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Acknowledged</span>
+        <span class="stat-icon orange">✓</span>
+      </div>
+      <div class="stat-value">
+        {{ loadingAlerts ? '—' : acknowledgedCount }}
+      </div>
+      <div class="stat-description">Being monitored</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span>Resolved</span>
+        <span class="stat-icon green">✓</span>
+      </div>
+      <div class="stat-value">
+        {{ loadingAlerts ? '—' : resolvedCount }}
+      </div>
+      <div class="stat-description">Successfully cleared</div>
+    </article>
+
+  </section>
+
+  <!-- Tabs -->
+  <section class="panel alerts-panel">
+
+    <div class="alerts-tabs">
+      <button
+        [class.active]="activeTab === 'alerts'"
+        (click)="setTab('alerts')">
+        Alerts
+        <span>{{ alerts.length }}</span>
+      </button>
+
+      <button
+        [class.active]="activeTab === 'events'"
+        (click)="setTab('events')">
+        System Events
+        <span>{{ events.length }}</span>
+      </button>
+    </div>
+
+    <!-- Alerts tab -->
+    <div *ngIf="activeTab === 'alerts'">
+
+      <div class="alerts-toolbar">
+        <div>
+          <h2>Alert History</h2>
+          <p>Review and manage system alerts.</p>
+        </div>
+
+        <div class="filter-group">
+          <button
+            *ngFor="let filter of ['all', 'active', 'acknowledged', 'resolved']"
+            [class.selected]="alertFilter === filter"
+            (click)="setAlertFilter($any(filter))">
+            {{ filter | titlecase }}
+          </button>
+        </div>
+      </div>
+
+      <div class="alerts-loading" *ngIf="loadingAlerts">
+        Loading alerts...
+      </div>
+
+      <div class="empty-state"
+           *ngIf="!loadingAlerts && !filteredAlerts.length">
+        <div class="empty-icon">✓</div>
+        <h3>No alerts found</h3>
+        <p>There are no alerts matching this filter.</p>
+      </div>
+
+      <div class="alert-list" *ngIf="!loadingAlerts">
+
+        <article class="alert-item"
+                 *ngFor="let alert of filteredAlerts">
+
+          <div
+            class="alert-severity-indicator"
+            [ngClass]="getSeverityClass(alert.severity)">
+          </div>
+
+          <div class="alert-content">
+
+            <div class="alert-heading">
+              <div>
+                <h3>{{ alert.title }}</h3>
+
+                <div class="alert-meta">
+                  <span>{{ formatCategory(alert.category) | titlecase }}</span>
+                  <span>·</span>
+                  <span>{{ alert.source }}</span>
+                </div>
+              </div>
+
+              <div class="alert-badges">
+                <span
+                  class="severity-badge"
+                  [ngClass]="getSeverityClass(alert.severity)">
+                  {{ alert.severity | titlecase }}
+                </span>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="getStatusClass(alert.status)">
+                  {{ alert.status | titlecase }}
+                </span>
+              </div>
+            </div>
+
+            <p class="alert-message">{{ alert.message }}</p>
+
+            <div class="alert-footer">
+              <span>
+                Created:
+                {{ alert.created_at | date:'dd MMM yyyy, hh:mm a' }}
+              </span>
+
+              <div class="alert-actions">
+
+                <button
+                    *ngIf="alert.status === 'active'"
+                    class="secondary-button"
+                    (click)="acknowledgeAlert(alert)"
+                    [disabled]="actionLoadingId !== null">
+
+                    {{ actionLoadingId === alert.alert_id
+                        ? 'Processing...'
+                        : 'Acknowledge' }}
+                </button>
+
+                <button
+                    *ngIf="alert.status !== 'resolved'"
+                    class="resolve-button"
+                    (click)="resolveAlert(alert)"
+                    [disabled]="actionLoadingId !== null">
+
+                    {{ actionLoadingId === alert.alert_id
+                        ? 'Processing...'
+                        : 'Resolve' }}
+                </button>
+
+                <span *ngIf="alert.resolved_at">
+                  Resolved:
+                  {{ alert.resolved_at | date:'dd MMM yyyy, hh:mm a' }}
+                </span>
+
+              </div>
+            </div>
+
+            
+            <div class="details-toggle">
+            <button (click)="toggleAlertDetails(alert.alert_id)">
+                {{ expandedAlertIds.has(alert.alert_id)
+                    ? 'Hide details ↑'
+                    : 'View details ↓' }}
+            </button>
+            </div>
+
+            <div
+            class="record-details"
+            *ngIf="expandedAlertIds.has(alert.alert_id)">
+
+            <div class="record-detail-grid">
+                <div>
+                <span>Alert ID</span>
+                <strong>{{ alert.alert_id }}</strong>
+                </div>
+
+                <div>
+                <span>Source</span>
+                <strong>{{ alert.source }}</strong>
+                </div>
+
+                <div>
+                <span>Created</span>
+                <strong>{{ alert.created_at | date:'dd MMM yyyy, hh:mm:ss a' }}</strong>
+                </div>
+
+                <div>
+                <span>Last Updated</span>
+                <strong>{{ alert.updated_at | date:'dd MMM yyyy, hh:mm:ss a' }}</strong>
+                </div>
+
+                <div>
+                <span>Acknowledged At</span>
+                <strong>
+                    {{ alert.acknowledged_at
+                        ? (alert.acknowledged_at | date:'dd MMM yyyy, hh:mm:ss a')
+                        : 'Not acknowledged' }}
+                </strong>
+                </div>
+
+                <div>
+                <span>Resolved At</span>
+                <strong>
+                    {{ alert.resolved_at
+                        ? (alert.resolved_at | date:'dd MMM yyyy, hh:mm:ss a')
+                        : 'Not resolved' }}
+                </strong>
+                </div>
+            </div>
+            </div>
+
+
+          </div>
+        </article>
+
+      </div>
+
+    </div>
+
+    <!-- System Events tab -->
+    <div *ngIf="activeTab === 'events'">
+
+      <div class="alerts-toolbar">
+        <div>
+          <h2>System Event History</h2>
+          <p>Recorded hardware and monitoring activity.</p>
+        </div>
+
+        <select
+          [value]="eventCategory"
+          (change)="setEventCategory($any($event.target).value)">
+          <option value="all">All categories</option>
+          <option value="storage">Storage</option>
+          <option value="disk_health">Disk Health</option>
+          <option value="temperature">Temperature</option>
+          <option value="system">System</option>
+        </select>
+      </div>
+
+      <div class="alerts-loading" *ngIf="loadingEvents">
+        Loading system events...
+      </div>
+
+      <div class="empty-state"
+           *ngIf="!loadingEvents && !events.length">
+        <div class="empty-icon">◷</div>
+        <h3>No system events</h3>
+        <p>No events are available for this category.</p>
+      </div>
+
+      <div class="event-list" *ngIf="!loadingEvents">
+
+        <article class="event-item" *ngFor="let event of events">
+
+          <div class="event-marker"></div>
+
+          <div class="event-content">
+
+            <div class="event-heading">
+              <h3>{{ event.title }}</h3>
+
+              <span class="event-category">
+                {{ formatCategory(event.category) | titlecase }}
+              </span>
+            </div>
+
+            <p>{{ event.message }}</p>
+
+            <div class="event-meta">
+              <span>{{ event.event_type }}</span>
+              <span>·</span>
+              <span>{{ event.source }}</span>
+              <span>·</span>
+              <span>
+                {{ event.created_at | date:'dd MMM yyyy, hh:mm:ss a' }}
+              </span>
+            </div>
+
+
+            <div class="details-toggle">
+            <button (click)="toggleEventDetails(event.event_id)">
+                {{ expandedEventIds.has(event.event_id)
+                    ? 'Hide metadata ↑'
+                    : 'View metadata ↓' }}
+            </button>
+            </div>
+
+            <div
+            class="record-details"
+            *ngIf="expandedEventIds.has(event.event_id)">
+
+            <div class="record-detail-grid">
+                <div>
+                <span>Event ID</span>
+                <strong>{{ event.event_id }}</strong>
+                </div>
+
+                <div>
+                <span>Event Type</span>
+                <strong>{{ event.event_type }}</strong>
+                </div>
+
+                <div>
+                <span>Source</span>
+                <strong>{{ event.source }}</strong>
+                </div>
+            </div>
+
+            <div class="metadata-section">
+                <span>Event Metadata</span>
+                <pre>{{ event.metadata | json }}</pre>
+            </div>
+            </div>
+
+
+          </div>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

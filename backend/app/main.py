@@ -4,6 +4,7 @@ from app.db.alert_indexes import create_alert_indexes
 from app.api.v1.endpoints import alerts
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.v1.endpoints import events
 
 from app.api.v1.endpoints import storage
 from app.api.v1.endpoints import health, overview
@@ -86,6 +87,12 @@ app.include_router(
     alerts.router,
     prefix="/api/v1",
     tags=["Alerts"],
+)
+
+app.include_router(
+    events.router,
+    prefix="/api/v1",
+    tags=["System Events"],
 )
 
 @app.get("/")
